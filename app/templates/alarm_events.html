@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}告警事件歷史{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4 text-slate-800">告警事件歷史 (Alarm Events)</h1>
+
+<div class="bg-white rounded-xl shadow p-4 overflow-auto">
+    <table class="min-w-full text-sm">
+        <thead>
+            <tr class="text-left border-b">
+                <th class="py-2">時間</th>
+                <th class="py-2">設備</th>
+                <th class="py-2">代碼</th>
+                <th class="py-2">事件</th>
+                <th class="py-2">內容</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for e in events %}
+            <tr class="border-b">
+                <td class="py-2">{{ e.ts }}</td>
+                <td class="py-2">{{ e.device_id }}</td>
+                <td class="py-2">{{ e.code }}</td>
+                <td class="py-2 font-semibold">{{ e.event }}</td>
+                <td class="py-2">{{ e.message or "" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

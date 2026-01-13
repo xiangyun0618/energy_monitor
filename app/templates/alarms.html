@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}告警列表{% endblock %}
+
+
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4 text-slate-800">告警列表</h1>
+
+<div class="flex gap-2 mb-4">
+    <a href="/alarms?tab=active" class="px-3 py-2 rounded-lg text-sm border
+     {% if tab=='active' %}bg-slate-900 text-white{% else %}bg-white{% endif %}">
+        Active ({{ counts.active }})
+    </a>
+
+    <a href="/alarms?tab=acked" class="px-3 py-2 rounded-lg text-sm border
+     {% if tab=='acked' %}bg-slate-900 text-white{% else %}bg-white{% endif %}">
+        Acked ({{ counts.acked }})
+    </a>
+
+    <a href="/alarms?tab=cleared" class="px-3 py-2 rounded-lg text-sm border
+     {% if tab=='cleared' %}bg-slate-900 text-white{% else %}bg-white{% endif %}">
+        Cleared ({{ counts.cleared }})
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow p-4">
+    <div class="overflow-auto">
+        <table class="min-w-full text-sm">
+            <thead>
+                <tr class="text-left border-b">
+                    <th class="py-2">狀態</th>
+                    <th class="py-2">等級</th>
+                    <th class="py-2">設備</th>
+                    <th class="py-2">代碼</th>
+                    <th class="py-2">內容</th>
+                    <th class="py-2">最後出現</th>
+                    <th class="py-2">Ack</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in alarms %}
+                <tr class="border-b">
+                    <td class="py-2">
+                        {% if a.is_active %}
+                        <span class="px-2 py-1 rounded bg-rose-200">Active</span>
+                        {% else %}
+                        <span class="px-2 py-1 rounded bg-slate-200">Cleared</span>
+                        {% endif %}
+                    </td>
+                    <td class="py-2">{{ a.level }}</td>
+                    <td class="py-2">{{ a.device_id }}</td>
+                    <td class="py-2">{{ a.code }}</td>
+                    <td class="py-2">{{ a.message }}</td>
+                    <td class="py-2">{{ a.last_seen_ts }}</td>
+                    <td class="py-2">
+                        {% if a.ack %}
+                        已確認
+                        {% else %}
+                        <form method="post" action="/alarms/ack/{{ a._id }}?tab={{ tab }}">
+                            <button class="px-3 py-1 rounded bg-sky-600 text-white">確認</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

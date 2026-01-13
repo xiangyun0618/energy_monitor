@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}使用者管理{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4 text-slate-800">使用者管理</h1>
+
+<div class="bg-white rounded-xl shadow p-4 mb-6">
+    <h2 class="font-semibold mb-3">新增使用者</h2>
+
+    <form method="post" action="/users/create" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <input name="username" placeholder="帳號" class="border rounded px-3 py-2" required>
+        <input name="name" placeholder="姓名" class="border rounded px-3 py-2" required>
+
+        <select name="role" class="border rounded px-3 py-2">
+            <option value="admin">admin（管理員）</option>
+            <option value="tech">tech（維修員）</option>
+            <option value="viewer">viewer（只看）</option>
+        </select>
+
+        <input name="password" type="password" placeholder="密碼" class="border rounded px-3 py-2" required>
+
+        <button class="md:col-span-4 bg-sky-600 text-white py-2 rounded hover:bg-sky-700">
+            新增使用者
+        </button>
+    </form>
+</div>
+
+<div class="bg-white rounded-xl shadow p-4">
+    <h2 class="font-semibold mb-3">使用者列表</h2>
+
+    <div class="overflow-auto">
+        <table class="min-w-full text-sm">
+            <thead>
+                <tr class="text-left border-b">
+                    <th class="py-2">帳號</th>
+                    <th class="py-2">姓名</th>
+                    <th class="py-2">角色</th>
+                    <th class="py-2">啟用</th>
+                    <th class="py-2">操作</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for u in users %}
+                <tr class="border-b">
+                    <td class="py-2">{{ u.username }}</td>
+                    <td class="py-2">{{ u.name }}</td>
+                    <td class="py-2">{{ u.role }}</td>
+                    <td class="py-2">{{ "是" if u.is_active else "否" }}</td>
+                    <td class="py-2">
+                        <form method="post" action="/users/toggle/{{ u._id }}" style="display:inline;">
+                            <button
+                                class="px-3 py-1 rounded text-white {{ 'bg-rose-600' if u.is_active else 'bg-emerald-600' }}">
+                                {{ "停用" if u.is_active else "啟用" }}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}任務管理{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-semibold mb-4 text-slate-800">任務管理</h1>
+
+<!-- 新增任務 -->
+<div class="bg-white rounded-xl shadow p-4 mb-6">
+    <h2 class="font-semibold mb-3">新增任務</h2>
+
+    <form method="post" action="/tasks/create" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+        <input name="title" placeholder="任務名稱（例：UPS 巡檢）" class="border rounded px-3 py-2" required>
+        <input name="factory" placeholder="廠區（例：北區）" class="border rounded px-3 py-2" required>
+        <input name="assignee" placeholder="指派人（例：tech01）" class="border rounded px-3 py-2" required>
+        <input name="due_date" type="date" class="border rounded px-3 py-2" required>
+        <input name="note" placeholder="備註（可空）" class="border rounded px-3 py-2">
+        <button class="md:col-span-5 bg-sky-600 text-white py-2 rounded hover:bg-sky-700">
+            新增
+        </button>
+    </form>
+</div>
+
+<!-- 任務列表 -->
+<div class="bg-white rounded-xl shadow p-4">
+    <h2 class="font-semibold mb-3">任務列表</h2>
+
+    <div class="overflow-auto">
+        <table class="min-w-full text-sm">
+            <thead>
+                <tr class="text-left border-b">
+                    <th class="py-2">日期</th>
+                    <th class="py-2">任務</th>
+                    <th class="py-2">廠區</th>
+                    <th class="py-2">指派</th>
+                    <th class="py-2">狀態</th>
+                    <th class="py-2">修改狀態</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for t in tasks %}
+                <tr class="border-b align-top">
+                    <td class="py-2">{{ t.due_date }}</td>
+                    <td class="py-2">
+                        <div class="font-semibold">{{ t.title }}</div>
+                        {% if t.note %}<div class="text-slate-500 text-xs">{{ t.note }}</div>{% endif %}
+                    </td>
+                    <td class="py-2">{{ t.factory }}</td>
+                    <td class="py-2">{{ t.assignee }}</td>
+
+                    <td class="py-2">
+                        {% if t.status == "pending" %}
+                        <span class="px-2 py-1 rounded bg-slate-200">待處理</span>
+                        {% elif t.status == "doing" %}
+                        <span class="px-2 py-1 rounded bg-amber-200">進行中</span>
+                        {% elif t.status == "done" %}
+                        <span class="px-2 py-1 rounded bg-emerald-200">完成</span>
+                        {% elif t.status == "abnormal" %}
+                        <span class="px-2 py-1 rounded bg-rose-200">異常</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="py-2">
+                        <form method="post" action="/tasks/set_status/{{ t._id }}">
+                            <select name="status" class="border rounded px-2 py-1">
+                                <option value="pending" {% if t.status=="pending" %}selected{% endif %}>待處理</option>
+                                <option value="doing" {% if t.status=="doing" %}selected{% endif %}>進行中</option>
+                                <option value="done" {% if t.status=="done" %}selected{% endif %}>完成</option>
+                                <option value="abnormal" {% if t.status=="abnormal" %}selected{% endif %}>異常</option>
+                            </select>
+                            <button class="ml-2 px-3 py-1 rounded bg-slate-900 text-white">更新</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
